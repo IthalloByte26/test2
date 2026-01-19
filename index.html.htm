@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Loja Simples - Pagamento via WhatsApp</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f6f7f8;color:#111}
+  header{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1);padding:15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}
+  h1{font-size:18px;margin:0}
+  .container{max-width:1000px;margin:auto;padding:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .card{background:#fff;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.05);padding:10px}
+  .product-image img{width:100%;height:150px;object-fit:contain;border-radius:8px}
+  .product-title{font-weight:600;font-size:15px;margin-top:8px}
+  .product-code{color:#666;font-size:13px}
+  .price{font-size:16px;font-weight:bold;margin:4px 0}
+  .actions{display:flex;gap:6px}
+  button{cursor:pointer;border:none;border-radius:8px;padding:8px 10px}
+  .btn{background:#14833b;color:white}
+  .ghost{background:#fff;border:1px solid #ddd}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Comercial Gilvan - Catalogo</h1>
+  <button class="ghost" id="open-cart">🧾 Carrinho (<span id="cart-count">0</span>)</button>
+</header>
+
+<main class="container">
+  <h2> Escolha os Produtos</h2>
+  <div class="grid" id="products"></div>
+</main>
+
+<script>
+const MERCHANT_WHATSAPP = "5598984222746"; // Seu número (somente dígitos)
+
+// Produtos base
+const BASE_PRODUCTS = [
+  {title:"Furadeira de Impacto GSB 450 3/8″ 220V Bosch",code:"90203176",price:289.90,img:"https://cdn.leroymerlin.com.br/products/furadeira_de_impacto_gsb_450_3_8_220v_bosch_90203176_e278_600x600.jpg"},
+  {title:"Serra Circular 7 1/4″ Makita 1800W 185mm 5800rpm",code:"128447",price:759.90,img:"https://images.tcdn.com.br/img/img_prod/554605/serra_circular_7_1_4_makita_1800w_185mm_5800_rpm_5007n_128447_1_117116b8ba4464569c0e2c31216913c2.jpg"},
+  {title:"Cimento Votoran 50 kg",code:"501000",price:37.90,img:"https://www.333obra.com.br/media/catalog/product/c/i/cimento_votoran_50kg_1.jpg?width=700&height=700"}
+];
+
+// Gerar lista (3 produtos repetidos 13 vezes)
+const PRODUCTS = [];
+for(let i=0;i<13;i++){ BASE_PRODUCTS.forEach(p=>PRODUCTS.push({...p,id:p.code+i})) }
+
+const grid=document.getElementById("products");
+PRODUCTS.forEach(p=>{
+  grid.innerHTML+=`
+    <div class="card">
+      <div class="product-image"><img src="${p.img}" alt="${p.title}"></div>
+      <div class="product-title">${p.title}</div>
+      <div class="product-code">Cód. ${p.code}</div>
+      <div class="price">R$ ${p.price.toFixed(2).replace('.',',')}</div>
+      <div class="actions">
+        <button class="btn" onclick="addToCart('${p.id}')">Adicionar</button>
+      </div>
+    </div>`;
+});
+
+// Carrinho simples
+let CART={};
+function addToCart(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  if(!CART[id]) CART[id]={...p,qty:0};
+  CART[id].qty++;
+  updateCartCount();
+  alert(`${p.title} adicionado ao carrinho.`);
+}
+function updateCartCount(){
+  let total=0;for(let c in CART){total+=CART[c].qty;}
+  document.getElementById("cart-count").textContent=total;
+}
+
+// Simulação envio WhatsApp
+document.getElementById("open-cart").onclick=()=>{
+  if(Object.keys(CART).length===0){alert("Carrinho vazio.");return;}
+  let msg="🧾 *Pedido via site:*\n\n";
+  let soma=0;
+  for(let k in CART){
+    let i=CART[k];
+    soma+=i.price*i.qty;
+    msg+=`• ${i.title} x${i.qty} — R$ ${(i.price*i.qty).toFixed(2).replace('.',',')}\n`;
+  }
+  msg+=`\n*Total:* R$ ${soma.toFixed(2).replace('.',',')}`;
+  window.open(`https://wa.me/${MERCHANT_WHATSAPP}?text=${encodeURIComponent(msg)}`,"_blank");
+};
+</script>
+
+</body>
+</html>
